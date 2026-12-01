@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { signOut, useUser } from '../lib/auth.js'
+import { signOut, useUser } from '../lib/auth.jsx'
 
 export default function Header() {
   const user = useUser()

@@ -13,10 +13,10 @@ export async function listTodos() {
   return data
 }
 
-export async function addTodo(title) {
+export async function addTodo(title, notes = '') {
   const { data, error } = await supabase
     .from('todos')
-    .insert({ title })
+    .insert({ title, notes })
     .select()
     .single()
 

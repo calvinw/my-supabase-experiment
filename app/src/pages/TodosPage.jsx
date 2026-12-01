@@ -20,6 +20,7 @@ export default function TodosPage() {
   const user = useUser()
   const [todos, setTodos] = useState([])
   const [newTitle, setNewTitle] = useState('')
+  const [newNotes, setNewNotes] = useState('')
   const [error, setError] = useState('')
 
   // Load this person's list again whenever the signed-in user changes.
@@ -50,11 +51,24 @@ export default function TodosPage() {
 
     setError('')
     try {
-      const todo = await addTodo(title)
+      const todo = await addTodo(title, newNotes.trim())
       setTodos((previous) => [...previous, todo])
       setNewTitle('')
+      setNewNotes('')
     } catch (err) {
       setError(todosErrorMessage(err))
+    }
+  }
+
+  async function handleNotesChange(todo, notes) {
+    setError('')
+    try {
+      await updateTodo(todo.id, { notes })
+      setTodos((previous) => previous.map((t) => (t.id === todo.id ? { ...t, notes } : t)))
+      return true
+    } catch (err) {
+      setError(todosErrorMessage(err))
+      return false
     }
   }
 
@@ -89,16 +103,25 @@ export default function TodosPage() {
 
         <h1 className="mb-6 text-3xl font-bold text-slate-900">My Todos</h1>
 
-        <form onSubmit={handleAdd} className="mb-4 flex gap-2">
-          <input
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="What needs doing?"
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2 focus:border-indigo-500 focus:outline-none"
+        <form onSubmit={handleAdd} className="mb-4 space-y-2">
+          <div className="flex gap-2">
+            <input
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="What needs doing?"
+              className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2 focus:border-indigo-500 focus:outline-none"
+            />
+            <button className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">
+              Add
+            </button>
+          </div>
+          <textarea
+            value={newNotes}
+            onChange={(e) => setNewNotes(e.target.value)}
+            placeholder="Notes (optional)"
+            rows={2}
+            className="w-full resize-y rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:outline-none"
           />
-          <button className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">
-            Add
-          </button>
         </form>
 
         {error && (
@@ -112,7 +135,13 @@ export default function TodosPage() {
         ) : (
           <ul className="divide-y divide-slate-100 rounded-lg bg-white shadow-sm">
             {todos.map((todo) => (
-              <TodoItem key={todo.id} todo={todo} onToggle={handleToggle} onDelete={handleDelete} />
+              <TodoItem
+                key={todo.id}
+                todo={todo}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+                onNotesChange={(notes) => handleNotesChange(todo, notes)}
+              />
             ))}
           </ul>
         )}
